@@ -1,0 +1,6 @@
+{
+  "name": "HelixVault",
+  "description": "DNA data storage simulator with Reed-Solomon error correction, realistic decay simulation, and a sustainability comparison dashboard.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
