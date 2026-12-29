@@ -9,7 +9,7 @@
  *    by side against the original image.
  */
 
-export const DEMO_IMAGE_URL = '/src/assets/images/demo_helix_sample_1798464969708.jpg';
+export const DEMO_IMAGE_URL = demoHelixImageUrl;
 
 export function buildDemoTextFile(): { name: string; type: string; bytes: Uint8Array } {
   const content = `HELIXVAULT ARCHIVAL MANIFEST — SAMPLE DOCUMENT
@@ -217,3 +217,5 @@ export function isImageFile(fileName: string, mimeType: string): boolean {
   if (mimeType.startsWith('image/')) return true;
   return /\.(png|jpe?g|gif|webp|bmp|svg)$/i.test(fileName);
 }
+import demoHelixImageUrl from '../assets/images/demo_helix_sample_1798464969708.jpg';
+

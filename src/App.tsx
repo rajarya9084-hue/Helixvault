@@ -44,7 +44,12 @@ import {
   SimulationResult,
 } from './core/types';
 import { helixWorker } from './core/workerClient';
-import { getSafeAvatarUrl, isSupabaseConfigured, supabase } from './lib/supabase';
+import {
+  getAppRedirectUrl,
+  getSafeAvatarUrl,
+  isSupabaseConfigured,
+  supabase,
+} from './lib/supabase';
 
 const DEFAULT_SIM_PARAMS: SimulationParams = {
   substitutionRate: 0.008,
@@ -254,7 +259,7 @@ export default function App() {
       const { error } = await supabase.auth.signInWithOAuth({
         provider: 'github',
         options: {
-          redirectTo: window.location.origin,
+          redirectTo: getAppRedirectUrl(),
         },
       });
       if (error) {

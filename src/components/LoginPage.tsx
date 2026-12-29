@@ -15,7 +15,7 @@ import {
 import { AuthUser, signInAsGuest } from '../core/auth';
 import { DEMO_IMAGE_URL } from '../core/demoAssets';
 import { ThemeId } from '../core/theme';
-import { isSupabaseConfigured, supabase } from '../lib/supabase';
+import { getAppRedirectUrl, isSupabaseConfigured, supabase } from '../lib/supabase';
 import { DnaHelixLogo } from './DnaHelixLogo';
 import { ThemeSwitcher } from './ThemeSwitcher';
 
@@ -104,7 +104,7 @@ export function LoginPage({
           email: cleanEmail,
           password,
           options: {
-            emailRedirectTo: window.location.origin,
+            emailRedirectTo: getAppRedirectUrl(),
             data: cleanName ? { full_name: cleanName } : undefined,
           },
         });
@@ -169,7 +169,7 @@ export function LoginPage({
     setIsResetLoading(true);
     try {
       const { error: resetError } = await supabase.auth.resetPasswordForEmail(cleanEmail, {
-        redirectTo: window.location.origin,
+        redirectTo: getAppRedirectUrl(),
       });
       if (resetError) {
         setError(formatSupabaseAuthError(resetError.message));
@@ -197,7 +197,7 @@ export function LoginPage({
       const { error: oauthError } = await supabase.auth.signInWithOAuth({
         provider: 'github',
         options: {
-          redirectTo: window.location.origin,
+          redirectTo: getAppRedirectUrl(),
         },
       });
       if (oauthError) {

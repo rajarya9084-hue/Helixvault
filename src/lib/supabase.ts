@@ -10,6 +10,10 @@ const supabasePublishableKey = (import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ??
 
 export const isSupabaseConfigured = Boolean(supabaseUrl && supabasePublishableKey);
 
+export function getAppRedirectUrl(): string {
+  return new URL(import.meta.env.BASE_URL, window.location.origin).toString();
+}
+
 function buildClient(): SupabaseClient | null {
   if (!isSupabaseConfigured) {
     return null;
