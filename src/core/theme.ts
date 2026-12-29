@@ -100,7 +100,7 @@ export function loadStoredTheme(): ThemeId {
   } catch {
     // ignore storage errors
   }
-  return 'bio-navy';
+  return 'clean-lab';
 }
 
 export function applyTheme(id: ThemeId): void {
