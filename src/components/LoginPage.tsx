@@ -53,11 +53,12 @@ export function LoginPage({
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isGithubLoading, setIsGithubLoading] = useState(false);
+  const [isGoogleLoading, setIsGoogleLoading] = useState(false);
   const [isResetLoading, setIsResetLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
-  const anyBusy = isSubmitting || isGithubLoading || isResetLoading;
+  const anyBusy = isSubmitting || isGithubLoading || isGoogleLoading || isResetLoading;
 
   const ensureSupabaseReady = (): boolean => {
     if (!isSupabaseConfigured || !supabase) {
@@ -211,6 +212,33 @@ export function LoginPage({
         )
       );
       setIsGithubLoading(false);
+    }
+  };
+
+  const handleGoogleSignIn = async () => {
+    setError(null);
+    setNotice(null);
+    if (!ensureSupabaseReady() || !supabase) return;
+
+    setIsGoogleLoading(true);
+    try {
+      const { error: oauthError } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo: getAppRedirectUrl(),
+        },
+      });
+      if (oauthError) {
+        setError(formatSupabaseAuthError(`Google sign-in failed: ${oauthError.message}`));
+        setIsGoogleLoading(false);
+      }
+    } catch (err) {
+      setError(
+        formatSupabaseAuthError(
+          err instanceof Error ? err.message : 'Could not start Google sign-in.'
+        )
+      );
+      setIsGoogleLoading(false);
     }
   };
 
@@ -467,24 +495,50 @@ export function LoginPage({
               </div>
 
               <div className="space-y-2.5">
-                <button
-                  type="button"
-                  disabled={anyBusy}
-                  onClick={() => void handleGitHubSignIn()}
-                  className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg bg-[var(--hv-input-bg)] border border-[var(--hv-border-strong)] hover:border-[var(--hv-accent-border)] text-sm font-semibold text-[var(--hv-text)] transition-colors cursor-pointer disabled:opacity-60"
-                >
-                  {isGithubLoading ? (
-                    <>
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                      <span>Redirecting to GitHub…</span>
-                    </>
-                  ) : (
-                    <>
-                      <Github className="w-4 h-4" />
-                      <span>Sign in with GitHub</span>
-                    </>
-                  )}
-                </button>
+                <div className="grid grid-cols-2 gap-2.5">
+                  <button
+                    type="button"
+                    disabled={anyBusy}
+                    onClick={() => void handleGitHubSignIn()}
+                    className="w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg bg-[var(--hv-input-bg)] border border-[var(--hv-border-strong)] hover:border-[var(--hv-accent-border)] text-xs sm:text-sm font-semibold text-[var(--hv-text)] transition-colors cursor-pointer disabled:opacity-60"
+                  >
+                    {isGithubLoading ? (
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                        <span>Redirecting…</span>
+                      </>
+                    ) : (
+                      <>
+                        <Github className="w-4 h-4" />
+                        <span className="truncate">Sign in with GitHub</span>
+                      </>
+                    )}
+                  </button>
+
+                  <button
+                    type="button"
+                    disabled={anyBusy}
+                    onClick={() => void handleGoogleSignIn()}
+                    className="w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg bg-[var(--hv-input-bg)] border border-[var(--hv-border-strong)] hover:border-[var(--hv-accent-border)] text-xs sm:text-sm font-semibold text-[var(--hv-text)] transition-colors cursor-pointer disabled:opacity-60"
+                  >
+                    {isGoogleLoading ? (
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                        <span>Redirecting…</span>
+                      </>
+                    ) : (
+                      <>
+                        <svg viewBox="0 0 24 24" aria-hidden="true" className="w-4 h-4 shrink-0">
+                          <path fill="#4285F4" d="M21.6 12.2c0-.7-.1-1.5-.2-2.2H12v4.3h5.4a4.6 4.6 0 0 1-2 3v2.6h3.2c1.9-1.7 3-4.3 3-7.7Z" />
+                          <path fill="#34A853" d="M12 22c2.7 0 5-.9 6.6-2.4l-3.2-2.6c-.9.6-2 1-3.4 1-2.6 0-4.8-1.7-5.6-4.1H3.1v2.7A10 10 0 0 0 12 22Z" />
+                          <path fill="#FBBC05" d="M6.4 13.9a6 6 0 0 1 0-3.8V7.4H3.1a10 10 0 0 0 0 9.2l3.3-2.7Z" />
+                          <path fill="#EA4335" d="M12 5.9c1.5 0 2.8.5 3.8 1.5l2.9-2.9A10 10 0 0 0 3.1 7.4l3.3 2.7C7.2 7.6 9.4 5.9 12 5.9Z" />
+                        </svg>
+                        <span className="truncate">Sign in with Google</span>
+                      </>
+                    )}
+                  </button>
+                </div>
 
                 <button
                   type="button"
@@ -497,7 +551,7 @@ export function LoginPage({
               </div>
 
               <p className="text-[11px] text-center text-[var(--hv-text-subtle)] leading-relaxed">
-                Email and GitHub sign-in sync run history to Supabase. Guest mode keeps runs in this browser only.
+                Email, GitHub and Google sign-in sync run history to Supabase. Guest mode keeps runs in this browser only.
               </p>
             </div>
           </div>
