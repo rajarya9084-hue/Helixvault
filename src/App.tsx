@@ -28,6 +28,10 @@ import {
 } from './core/storage';
 import { SustainabilityInputs } from './core/sustainabilityCalc';
 import {
+  DATA_CENTER_LOCATIONS,
+  DataCenterLocationId,
+} from './config/sustainabilityModel';
+import {
   ThemeId,
   applyTheme,
   getThemeDefinition,
@@ -63,7 +67,22 @@ const DEFAULT_SUSTAINABILITY_INPUTS: SustainabilityInputs = {
   unit: 'TB',
   years: 50,
   storageType: 'hdd',
+  location: 'global',
 };
+
+const SUSTAINABILITY_LOCATION_KEY = 'helixvault_sustainability_location_v1';
+
+function loadSustainabilityLocation(): DataCenterLocationId {
+  try {
+    const raw = window.localStorage.getItem(SUSTAINABILITY_LOCATION_KEY);
+    if (raw && raw in DATA_CENTER_LOCATIONS) {
+      return raw as DataCenterLocationId;
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return 'global';
+}
 
 function mapSupabaseSessionToUser(session: Session): AuthUser {
   const u = session.user;
@@ -234,7 +253,18 @@ export default function App() {
   const [sweepProgress, setSweepProgress] = useState(0);
 
   // Sustainability state
-  const [sustInputs, setSustInputs] = useState<SustainabilityInputs>(DEFAULT_SUSTAINABILITY_INPUTS);
+  const [sustInputs, setSustInputs] = useState<SustainabilityInputs>(() => ({
+    ...DEFAULT_SUSTAINABILITY_INPUTS,
+    location: loadSustainabilityLocation(),
+  }));
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(SUSTAINABILITY_LOCATION_KEY, sustInputs.location);
+    } catch {
+      // ignore storage errors
+    }
+  }, [sustInputs.location]);
 
   // Self-tests & toast
   const [selfTest, setSelfTest] = useState<SelfTestReport | null>(null);
@@ -548,12 +578,13 @@ export default function App() {
           storageYears: 120,
         };
         setSimParams(demoParams);
-        setSustInputs({
+        setSustInputs((prev) => ({
+          ...prev,
           amount: 500,
           unit: 'TB',
           years: 50,
           storageType: 'hdd',
-        });
+        }));
 
         const pkg = await encodeFile(
           sample.name,

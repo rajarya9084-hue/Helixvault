@@ -8,6 +8,7 @@
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import {
+  DATA_CENTER_LOCATIONS,
   DATA_CENTER_PROFILES,
   RESEARCH_CITATIONS,
 } from '../config/sustainabilityModel';
@@ -24,6 +25,7 @@ export function exportSustainabilityPdf(
 ): void {
   const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
   const profile = DATA_CENTER_PROFILES[inputs.storageType];
+  const location = DATA_CENTER_LOCATIONS[inputs.location];
   const pageWidth = doc.internal.pageSize.getWidth();
 
   // Header band
@@ -51,7 +53,7 @@ export function exportSustainabilityPdf(
     day: 'numeric',
   });
   doc.text(
-    `Generated ${dateStr}  |  ${inputs.amount} ${inputs.unit}  |  ${inputs.years} Years  |  vs. ${profile.label}`,
+    `Generated ${dateStr}  |  ${inputs.amount} ${inputs.unit}  |  ${inputs.years} Years  |  ${location.label}  |  vs. ${profile.label}`,
     14,
     39
   );
@@ -130,7 +132,7 @@ export function exportSustainabilityPdf(
 
   autoTable(doc, {
     startY: y,
-    head: [['Metric', profile.shortLabel, 'DNA Storage (Archive)', 'Difference / Savings']],
+    head: [['Metric', `${profile.shortLabel} · ${location.label}`, 'DNA Storage (Archive)', 'Difference / Savings']],
     body: [
       [
         'Water Use (Liters)',
@@ -184,7 +186,7 @@ export function exportSustainabilityPdf(
   doc.setFontSize(11);
   doc.setFont('helvetica', 'bold');
   doc.setTextColor(15, 23, 42);
-  doc.text('Where Traditional Data Center Water Goes', 14, y);
+  doc.text(`Where Traditional Data Center Water Goes · ${location.label}`, 14, y);
   y += 4;
 
   const totalWater = result.traditional.waterLiters || 1;
@@ -229,7 +231,7 @@ export function exportSustainabilityPdf(
     doc.rect(36, y, barMaxW, 4, 'F');
     doc.setFontSize(7);
     doc.setTextColor(71, 85, 105);
-    doc.text(`${profile.shortLabel}: 100%`, 36 + barMaxW + 2, y + 3.2);
+    doc.text(`${profile.shortLabel} · ${location.label}: 100%`, 36 + barMaxW + 2, y + 3.2);
 
     // DNA bar
     doc.setFillColor(row.color[0], row.color[1], row.color[2]);

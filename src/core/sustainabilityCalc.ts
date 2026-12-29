@@ -12,8 +12,10 @@
  */
 
 import {
+  DATA_CENTER_LOCATIONS,
   DATA_CENTER_PROFILES,
   DNA_STORAGE_CONSTANTS,
+  DataCenterLocationId,
   ENVIRONMENTAL_FACTORS,
   StorageTypeId,
 } from '../config/sustainabilityModel';
@@ -25,6 +27,7 @@ export interface SustainabilityInputs {
   unit: DataUnit;
   years: number;
   storageType: StorageTypeId;
+  location: DataCenterLocationId;
 }
 
 export interface StorageTotals {
@@ -88,6 +91,7 @@ export function convertToTb(amount: number, unit: DataUnit): number {
 
 export function computeSustainability(inputs: SustainabilityInputs): SustainabilityComparison {
   const profile = DATA_CENTER_PROFILES[inputs.storageType];
+  const location = DATA_CENTER_LOCATIONS[inputs.location];
   const tb = convertToTb(inputs.amount, inputs.unit);
   const mb = tb * 1024 * 1024;
   const years = Math.max(1, Math.min(1000, Math.round(inputs.years)));
@@ -101,7 +105,8 @@ export function computeSustainability(inputs: SustainabilityInputs): Sustainabil
   const tradEnergyKwh = totalOperationalKwh + totalEmbodiedKwh;
 
   // Water split based on Mytton (2021)
-  const totalDirectWaterL = annualItKwh * profile.directWueLPerKwh * years;
+  const totalDirectWaterL =
+    annualItKwh * profile.directWueLPerKwh * location.coolingWaterFactor * years;
   const humidificationWaterL = totalDirectWaterL * profile.humidificationShare;
   const evaporativeCoolingWaterL = totalDirectWaterL - humidificationWaterL;
   const indirectGridWaterL = totalOperationalKwh * profile.indirectWaterLPerKwh;
@@ -109,7 +114,7 @@ export function computeSustainability(inputs: SustainabilityInputs): Sustainabil
   const tradWaterL = totalDirectWaterL + indirectGridWaterL + manufacturingWaterL;
 
   const tradCarbonKg =
-    totalOperationalKwh * ENVIRONMENTAL_FACTORS.gridCarbonKgPerKwh +
+    totalOperationalKwh * location.gridCarbonKgPerKwh +
     totalEmbodiedKwh * ENVIRONMENTAL_FACTORS.hardwareCarbonKgPerKwh;
 
   const tradSpaceM2 = tb * profile.floorSpaceM2PerTb;
@@ -177,12 +182,12 @@ export function computeSustainability(inputs: SustainabilityInputs): Sustainabil
     const tOpKwh = annualFacilityKwh * y;
     const tEmbKwh = tb * profile.embodiedEnergyKwhPerTbCycle * cyclesAtY;
     const tWater =
-      annualItKwh * profile.directWueLPerKwh * y +
+      annualItKwh * profile.directWueLPerKwh * location.coolingWaterFactor * y +
       tOpKwh * profile.indirectWaterLPerKwh +
       tb * profile.embodiedWaterLPerTbCycle * cyclesAtY;
     const tEnergy = tOpKwh + tEmbKwh;
     const tCarbon =
-      tOpKwh * ENVIRONMENTAL_FACTORS.gridCarbonKgPerKwh +
+      tOpKwh * location.gridCarbonKgPerKwh +
       tEmbKwh * ENVIRONMENTAL_FACTORS.hardwareCarbonKgPerKwh;
 
     const dEnergy =

@@ -23,6 +23,7 @@ import {
   YAxis,
 } from 'recharts';
 import {
+  DATA_CENTER_LOCATIONS,
   DATA_CENTER_PROFILES,
   RESEARCH_CITATIONS,
   StorageTypeId,
@@ -50,12 +51,13 @@ export function SustainabilityPage({ inputs, onInputsChange, theme }: Sustainabi
 
   const result = useMemo(() => computeSustainability(inputs), [inputs]);
   const profile = DATA_CENTER_PROFILES[inputs.storageType];
+  const location = DATA_CENTER_LOCATIONS[inputs.location];
 
   const barData = useMemo(() => {
     if (barMetric === 'water') {
       return [
         {
-          name: profile.shortLabel,
+          name: `${profile.shortLabel} · ${location.label}`,
           value: Number(result.traditional.waterLiters.toFixed(2)),
           fill: '#64748b',
         },
@@ -69,7 +71,7 @@ export function SustainabilityPage({ inputs, onInputsChange, theme }: Sustainabi
     if (barMetric === 'energy') {
       return [
         {
-          name: profile.shortLabel,
+          name: `${profile.shortLabel} · ${location.label}`,
           value: Number(result.traditional.energyKwh.toFixed(2)),
           fill: '#64748b',
         },
@@ -82,7 +84,7 @@ export function SustainabilityPage({ inputs, onInputsChange, theme }: Sustainabi
     }
     return [
       {
-        name: profile.shortLabel,
+        name: `${profile.shortLabel} · ${location.label}`,
         value: Number(result.traditional.carbonKg.toFixed(2)),
         fill: '#64748b',
       },
@@ -92,7 +94,7 @@ export function SustainabilityPage({ inputs, onInputsChange, theme }: Sustainabi
         fill: '#f59e0b',
       },
     ];
-  }, [barMetric, profile.shortLabel, result, theme.previewAccent]);
+  }, [barMetric, location.label, profile.shortLabel, result, theme.previewAccent]);
 
   const barUnit = barMetric === 'water' ? 'L' : barMetric === 'energy' ? 'kWh' : 'kg CO2e';
   const totalWaterForPie = result.traditional.waterLiters || 1;
@@ -142,7 +144,7 @@ export function SustainabilityPage({ inputs, onInputsChange, theme }: Sustainabi
       </div>
 
       {/* Controls Bar */}
-      <section className="glass-panel rounded-xl p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 items-end">
+      <section className="glass-panel rounded-xl p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5 items-end">
         <div className="space-y-2">
           <label htmlFor="data-amount" className="text-xs font-medium text-[var(--hv-text-secondary)] block">
             Data Volume to Store
@@ -221,7 +223,34 @@ export function SustainabilityPage({ inputs, onInputsChange, theme }: Sustainabi
             ))}
           </select>
         </div>
+
+        <div className="space-y-2">
+          <label htmlFor="dc-location" className="text-xs font-medium text-[var(--hv-text-secondary)] block">
+            Data center location
+          </label>
+          <select
+            id="dc-location"
+            value={inputs.location}
+            onChange={(e) =>
+              onInputsChange({
+                ...inputs,
+                location: e.target.value as keyof typeof DATA_CENTER_LOCATIONS,
+              })
+            }
+            className="w-full px-3 py-2 rounded-lg bg-[var(--hv-input-bg)] border border-[var(--hv-border-strong)] text-sm text-[var(--hv-text)] focus:outline-none focus:border-[var(--hv-accent)] cursor-pointer"
+          >
+            {Object.values(DATA_CENTER_LOCATIONS).map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.label}
+              </option>
+            ))}
+          </select>
+        </div>
       </section>
+
+      <p className="text-xs text-[var(--hv-text-muted)] -mt-5">
+        Estimates based on published research and regional climate, not live measurements.
+      </p>
 
       {/* Big Animated Savings Counters */}
       <section className="grid grid-cols-1 md:grid-cols-3 gap-5">
@@ -406,7 +435,7 @@ export function SustainabilityPage({ inputs, onInputsChange, theme }: Sustainabi
                 <Line
                   type="monotone"
                   dataKey={lineMetric === 'water' ? 'tradWaterL' : 'tradEnergyKwh'}
-                  name={profile.shortLabel}
+                  name={`${profile.shortLabel} · ${location.label}`}
                   stroke="#64748b"
                   strokeWidth={2.5}
                   dot={false}
@@ -430,7 +459,7 @@ export function SustainabilityPage({ inputs, onInputsChange, theme }: Sustainabi
         <section className="lg:col-span-5 glass-panel rounded-xl p-5 space-y-4">
           <div>
             <h2 className="text-sm font-semibold text-[var(--hv-text)]">
-              Where Traditional Cooling Water Goes
+              Where Traditional Cooling Water Goes · {location.label}
             </h2>
             <p className="text-xs text-[var(--hv-text-muted)] mt-0.5">
               Breakdown based on Mytton (2021) water usage effectiveness model
@@ -501,7 +530,7 @@ export function SustainabilityPage({ inputs, onInputsChange, theme }: Sustainabi
               <thead>
                 <tr className="border-b border-[var(--hv-border)] text-xs text-[var(--hv-text-muted)]">
                   <th className="py-3 px-5 font-medium">Metric</th>
-                  <th className="py-3 px-4 font-medium text-right">{profile.shortLabel}</th>
+                  <th className="py-3 px-4 font-medium text-right">                  {profile.shortLabel} · {location.label}</th>
                   <th className="py-3 px-4 font-medium text-right">DNA Archive</th>
                   <th className="py-3 px-5 font-medium text-right">Advantage</th>
                 </tr>

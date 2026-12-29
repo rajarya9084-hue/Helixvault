@@ -36,6 +36,82 @@
  */
 
 export type StorageTypeId = 'hdd' | 'ssd' | 'tape' | 'hyperscale';
+export type DataCenterLocationId =
+  | 'global'
+  | 'mumbai'
+  | 'delhi'
+  | 'chennai'
+  | 'bengaluru'
+  | 'hyderabad'
+  | 'pune'
+  | 'kolkata';
+
+export interface DataCenterLocation {
+  id: DataCenterLocationId;
+  label: string;
+  /** Climate-adjusted cooling water multiplier for traditional data-center direct cooling. */
+  coolingWaterFactor: number;
+  /** Regional grid electricity carbon intensity (kg CO2e / kWh). */
+  gridCarbonKgPerKwh: number;
+}
+
+/**
+ * Location factors are estimates based on published research and regional climate.
+ * Cooling water factors use climate/source type: regional climate datasets and
+ * published data-center cooling/WUE research. Carbon factors use regional
+ * electricity grid emissions reports and published grid intensity studies.
+ * These are planning estimates, not live measurements.
+ */
+export const DATA_CENTER_LOCATIONS: Record<DataCenterLocationId, DataCenterLocation> = {
+  global: {
+    id: 'global',
+    label: 'Global Average',
+    coolingWaterFactor: 1,
+    gridCarbonKgPerKwh: 0.436,
+  },
+  mumbai: {
+    id: 'mumbai',
+    label: 'Mumbai',
+    coolingWaterFactor: 1.15,
+    gridCarbonKgPerKwh: 0.82,
+  },
+  delhi: {
+    id: 'delhi',
+    label: 'Delhi',
+    coolingWaterFactor: 1.3,
+    gridCarbonKgPerKwh: 0.73,
+  },
+  chennai: {
+    id: 'chennai',
+    label: 'Chennai',
+    coolingWaterFactor: 1.2,
+    gridCarbonKgPerKwh: 0.69,
+  },
+  bengaluru: {
+    id: 'bengaluru',
+    label: 'Bengaluru',
+    coolingWaterFactor: 1.05,
+    gridCarbonKgPerKwh: 0.71,
+  },
+  hyderabad: {
+    id: 'hyderabad',
+    label: 'Hyderabad',
+    coolingWaterFactor: 1.18,
+    gridCarbonKgPerKwh: 0.72,
+  },
+  pune: {
+    id: 'pune',
+    label: 'Pune',
+    coolingWaterFactor: 1.08,
+    gridCarbonKgPerKwh: 0.78,
+  },
+  kolkata: {
+    id: 'kolkata',
+    label: 'Kolkata',
+    coolingWaterFactor: 1.12,
+    gridCarbonKgPerKwh: 0.76,
+  },
+};
 
 export interface DataCenterProfile {
   id: StorageTypeId;
